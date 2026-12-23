@@ -219,6 +219,11 @@ h2.h em{font-style:normal;color:var(--orange)}
 .dbtn[disabled]{opacity:.5;cursor:default}
 .dbtn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
 
+.phone{justify-self:center;width:min(100%,390px);height:min(720px,82svh);border-radius:32px;overflow:hidden;background:#fff;border:8px solid #06080D;box-shadow:0 40px 90px -40px rgba(0,0,0,.8),0 0 0 1px rgba(242,238,230,.18);box-sizing:border-box}
+.phone iframe{width:100%;height:100%;border:0;display:block}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
+.shots img{width:100%;height:auto;border-radius:14px;display:block;box-shadow:0 0 0 1px rgba(242,238,230,.18)}
+
 /* QC demo */
 .qc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
 .chat{display:flex;flex-direction:column;background:#fff;border:1.5px solid #E2DBCE;border-radius:12px;min-height:360px;overflow:hidden}
@@ -517,12 +522,54 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="wrap">
       <div class="eyebrow-s reveal">Proyek &amp; demo</div>
       <h2 class="h reveal">Coba langsung,<br><em>bukan sekadar screenshot.</em></h2>
-      <p class="lead reveal">Setiap proyek di bawah punya demo interaktif yang berjalan di browser. Semua data di demo adalah data contoh.</p>
+      <p class="lead reveal">Proyek 01 sampai 03 adalah aplikasi jadi. Proyek 04 sampai 07 adalah simulasi alur kerja yang bisa dicoba di halaman ini. Semua data di demo adalah data contoh.</p>
 
-      <!-- P1 QC -->
+      <!-- P1 Kasir Warung -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">01 · RPA + AI Agent <span class="status">Sedang berjalan</span></div>
+          <div class="pnum">01 · Web App + Android</div>
+          <h3>Kasir Warung: POS Offline</h3>
+          <p>Aplikasi kasir untuk warung dan toko kecil yang tetap jalan tanpa internet. Kamera HP menjadi scanner barcode, dan nota bisa dicetak ke printer Bluetooth.</p>
+          <ul class="flow">
+            <li><span>Coba</span>Cari “Mie”, tekan Bayar, lalu buka Laporan untuk melihat omzet berubah.</li>
+            <li><span>Fitur</span>Stok, kasbon, buku kas, laporan laba, serta backup data.</li>
+          </ul>
+          <div class="chips"><span class="chip">Preact</span><span class="chip">IndexedDB</span><span class="chip">Capacitor</span><span class="chip">Offline</span></div>
+          <div class="cta-row"><a class="btn btn-wa btn-sm" href="https://prasetyo44.github.io/POS-Warung/?demo=1" target="_blank" rel="noopener">Buka demo</a><a class="btn btn-ghost btn-sm" href="https://github.com/Prasetyo44/POS-Warung/releases/latest" target="_blank" rel="noopener">Unduh APK</a><a class="btn btn-ghost btn-sm" href="https://github.com/Prasetyo44/POS-Warung" target="_blank" rel="noopener">Lihat kode</a></div>
+        </div>
+        <div class="phone reveal"><iframe src="https://prasetyo44.github.io/POS-Warung/?demo=1" title="Demo aplikasi Kasir Warung" loading="lazy"></iframe></div>
+      </article>
+
+      <!-- P2 Sulam -->
+      <article class="proj">
+        <div class="proj-info reveal">
+          <div class="pnum">02 · Android + Cloudflare</div>
+          <h3>Sulam: Pasar Tetangga</h3>
+          <p>Aplikasi jual beli, jasa, dan antar untuk warga satu perumahan. Satu akun bisa menjadi pembeli, penjual, penyedia jasa, atau kurir.</p>
+          <ul class="flow">
+            <li><span>Fitur</span>Pesanan dengan notifikasi, lacak kurir di peta, dan konfirmasi pembayaran dua sisi.</li>
+            <li><span>Demo</span>Tersedia lewat permintaan, karena aplikasinya khusus untuk warga.</li>
+          </ul>
+          <div class="chips"><span class="chip">Flutter</span><span class="chip">Cloudflare Workers</span><span class="chip">D1</span><span class="chip">Firebase</span></div>
+        </div>
+        <div class="shots reveal"><img src="img/sulam-beranda.jpg" alt="Beranda Sulam" loading="lazy"><img src="img/sulam-lapak.jpg" alt="Halaman lapak di Sulam" loading="lazy"><img src="img/sulam-pesanan.jpg" alt="Halaman pesanan di Sulam" loading="lazy"></div>
+      </article>
+
+      <!-- P3 Cek Saldo -->
+      <article class="proj">
+        <div class="proj-info reveal">
+          <div class="pnum">03 · Android</div>
+          <h3>Cek Saldo: Kartu E&#8209;Money lewat NFC</h3>
+          <p>Tempel kartu e-money ke HP untuk melihat saldo dan riwayat transaksi, lalu simpan struknya sebagai PDF. Aplikasi ini tidak memakai internet dan tidak meminta PIN.</p>
+          <div class="chips"><span class="chip">Kotlin</span><span class="chip">Jetpack Compose</span><span class="chip">NFC</span></div>
+          <div class="cta-row"><a class="btn btn-wa btn-sm" href="https://github.com/Prasetyo44/CekSaldo-App/releases/tag/latest" target="_blank" rel="noopener">Unduh APK</a><a class="btn btn-ghost btn-sm" href="https://github.com/Prasetyo44/CekSaldo-App" target="_blank" rel="noopener">Lihat kode</a></div>
+        </div>
+      </article>
+
+      <!-- P4 QC -->
+      <article class="proj">
+        <div class="proj-info reveal">
+          <div class="pnum">04 · RPA + AI Agent <span class="status">Sedang berjalan</span></div>
           <h3>Otomasi Label &amp; COA Quality Control</h3>
           <p>Di lab QC pabrik tinta, hasil uji tiap batch diketik ke Excel, dibandingkan dengan standar, lalu label kaleng, label sampel, dan Certificate of Analysis dicetak manual.</p>
           <ul class="flow">
@@ -573,10 +620,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         </div>
       </article>
 
-      <!-- P2 Barcode -->
+      <!-- P5 Barcode -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">02 · Web App + AI Agent</div>
+          <div class="pnum">05 · Web App + AI Agent</div>
           <h3>Generator Barcode untuk FIFO Gudang</h3>
           <p>Website untuk membuat barcode sekaligus dalam jumlah banyak, lengkap dengan tanggal masuk, supaya barang yang masuk lebih dulu juga keluar lebih dulu.</p>
           <ul class="flow">
@@ -603,10 +650,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         </div>
       </article>
 
-      <!-- P3 HRIS -->
+      <!-- P6 HRIS -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">03 · Web App + AI Agent</div>
+          <div class="pnum">06 · Web App + AI Agent</div>
           <h3>HRIS: Absensi &amp; Cuti Karyawan</h3>
           <p>Sistem HR berbasis web untuk absensi harian, data karyawan, dan pengajuan cuti, dibangun dengan bantuan AI Agent.</p>
           <ul class="flow">
@@ -627,10 +674,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         </div>
       </article>
 
-      <!-- P4 Company website -->
+      <!-- P7 Company website -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">04 · Website + AI Agent</div>
+          <div class="pnum">07 · Website + AI Agent</div>
           <h3>Website Company Profile</h3>
           <p>Website perusahaan yang responsif, cepat, dan langsung terhubung ke WhatsApp. Desain dan kode dikerjakan bersama AI Agent sehingga waktu pengerjaan lebih singkat.</p>
           <ul class="flow">
