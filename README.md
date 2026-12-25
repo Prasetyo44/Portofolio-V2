@@ -1,6 +1,6 @@
 # Portofolio V2 — Prasetyo Utomo
 
-AI-Driven UI/UX · Developer · Robotic Process Automation
+IT & AI Automation
 
 Website portofolio satu halaman dengan intro animasi (GSAP), siluet yang digambar ulang dari foto, aplikasi yang bisa dicoba (Kasir Warung, Sulam, Cek Saldo), simulasi alur kerja (otomasi label & COA QC, generator barcode FIFO, HRIS, company profile), daftar layanan, dan kontak WhatsApp.
 

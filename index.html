@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta property="og:title" content="Prasetyo Utomo — AI-Driven UI/UX, Developer & RPA">
+<meta property="og:title" content="Prasetyo Utomo — IT & AI Automation">
 <meta property="og:description" content="Website perusahaan, HRIS, generator barcode FIFO, dan otomasi proses dengan AI Agent.">
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}</style>
-<title>Prasetyo Utomo</title>
-<meta name="description" content="Prasetyo Utomo — AI-Driven UI/UX Designer, Developer & Robotic Process Automation. Website perusahaan, HRIS, generator barcode FIFO, dan otomasi proses dengan AI Agent.">
+<title>Prasetyo Utomo — IT &amp; AI Automation</title>
+<meta name="description" content="Prasetyo Utomo — IT & AI Automation. Website perusahaan, HRIS, generator barcode FIFO, dan otomasi proses dengan AI Agent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;600;800;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -95,7 +95,7 @@ body{overflow-x:hidden}
 .name-block .l2{margin-left:330px}
 .name-sub{margin-top:26px;text-align:right;font-size:15px;letter-spacing:.32em}
 .roleA{position:absolute;left:0;right:0;top:220px;text-align:center}
-.roleA .big{font-size:220px}
+.roleA .big{font-size:190px}
 .roleB{position:absolute;left:120px;top:190px}
 .roleB .big{font-size:150px;line-height:.95}
 .o{color:var(--orange)}
@@ -150,7 +150,8 @@ body{overflow-x:hidden}
 .nav-links{display:flex;gap:22px;margin-left:auto;font:500 12px/1 var(--f-mono);letter-spacing:.14em;text-transform:uppercase}
 .nav-links a{color:rgba(242,238,230,.7);text-decoration:none}
 .nav-links a:hover{color:var(--cream)}
-@media (max-width:720px){.nav-links{display:none}.nav .btn{margin-left:auto}}
+@media (max-width:720px){.nav-links{display:none}.nav-in{gap:10px}.nav .nav-cv{margin-left:auto}}
+@media (max-width:480px){.nav-long{display:none}}
 
 .wrap{max-width:1200px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
 section.sec{padding-block:clamp(72px,10vw,128px)}
@@ -187,8 +188,10 @@ h2.h em{font-style:normal;color:var(--orange)}
 
 /* projects */
 .proj{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,4vw,64px);align-items:center;padding-block:clamp(48px,6vw,80px);border-top:1px solid rgba(242,238,230,.1)}
-.proj:first-of-type{border-top:0}
+.proj:first-of-type,#ai-cctv[hidden]+.proj{border-top:0}
 .proj-info{min-width:0}
+#proyek{counter-reset:proyek}
+.pnum::before{counter-increment:proyek;content:counter(proyek,decimal-leading-zero) " · "}
 .pnum{font:500 13px/1 var(--f-mono);letter-spacing:.16em;color:var(--mute-d)}
 .proj h3{font:800 clamp(30px,3.6vw,48px)/1.02 var(--f-display);letter-spacing:-.02em;margin:14px 0 0;text-wrap:balance}
 .proj p{font-size:17px;line-height:1.65;color:rgba(242,238,230,.75);margin:16px 0 0;max-width:52ch}
@@ -221,6 +224,7 @@ h2.h em{font-style:normal;color:var(--orange)}
 
 .phone{justify-self:center;width:min(100%,390px);height:min(720px,82svh);border-radius:32px;overflow:hidden;background:#fff;border:8px solid #06080D;box-shadow:0 40px 90px -40px rgba(0,0,0,.8),0 0 0 1px rgba(242,238,230,.18);box-sizing:border-box}
 .phone iframe{width:100%;height:100%;border:0;display:block}
+.vid{width:100%;height:auto;aspect-ratio:16/9;display:block;background:#06080D}
 .shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;min-width:0}
 .shots img{width:100%;height:auto;border-radius:14px;display:block;box-shadow:0 0 0 1px rgba(242,238,230,.18)}
 
@@ -371,13 +375,14 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   <div class="nav-in">
     <a class="brand" href="#intro">Prasetyo Utomo<span>.</span></a>
     <div class="nav-links"><a href="#tentang">Tentang</a><a href="#proyek">Proyek</a><a href="#layanan">Layanan</a><a href="#kontak">Kontak</a></div>
+    <a class="btn btn-ghost btn-sm nav-cv" href="CV-Prasetyo-Utomo.pdf" download aria-label="Unduh CV"><span><span class="nav-long">Unduh </span>CV</span></a>
     <a class="btn btn-wa btn-sm" href="https://wa.me/6285719004019?text=Halo%20Prasetyo%2C%20saya%20lihat%20portofolio%20Anda%20dan%20ingin%20diskusi%20proyek." target="_blank" rel="noopener">WhatsApp</a>
   </div>
 </nav>
 
 <header class="hero" id="intro">
 <div class="viewport">
-  <div id="stage" role="img" aria-label="Animasi intro: Prasetyo Utomo — AI-Driven UI/UX Designer, Developer and Robotic Process Automation. Dari ide menjadi pengalaman digital.">
+  <div id="stage" role="img" aria-label="Animasi intro: Prasetyo Utomo — IT &amp; AI Automation. Dari ide menjadi pengalaman digital.">
     <div class="bg" id="bg"></div>
     <div class="vig" id="vig"><div class="glow" id="glow"></div></div>
 
@@ -410,21 +415,21 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <div class="im" id="nameIm">I'M</div>
         <span class="line"><span class="big split" id="nl1">PRASETYO</span></span>
         <span class="line l2"><span class="big split" id="nl2">UTOMO</span></span>
-        <div class="name-sub mono" id="nameSub">AI-Driven UI/UX · Developer · RPA</div>
+        <div class="name-sub mono" id="nameSub">IT &amp; AI Automation</div>
       </div>
     </div>
 
     <div class="layer blend hide" id="sRoleA">
       <div class="roleA">
-        <span class="line"><span class="big split">UI/UX</span></span>
-        <span class="line"><span class="big split">DESIGNER.</span></span>
+        <span class="line"><span class="big split">IT &amp; AI</span></span>
+        <span class="line"><span class="big split">AUTOMATION.</span></span>
       </div>
     </div>
     <div class="layer blend hide" id="sRoleB">
       <div class="roleB" id="roleB">
-        <span class="line"><span class="big"><span class="split">UI</span><span class="o split">/</span><span class="split">UX DESIGNER,</span></span></span>
+        <span class="line"><span class="big"><span class="split">IT SUPPORT,</span></span></span>
         <span class="line"><span class="big split">DEVELOPER</span></span>
-        <span class="line"><span class="big"><span class="o split">&amp;</span><span class="split">&nbsp;RPA</span><span class="o split">.</span></span></span>
+        <span class="line"><span class="big"><span class="o split">&amp;</span><span class="split">&nbsp;AI AGENT</span><span class="o split">.</span></span></span>
       </div>
     </div>
 
@@ -468,7 +473,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <div class="fin">
         <div class="fin-name"><span class="line" style="display:inline-block"><span class="split">PRASETYO UTOMO</span></span><span class="dot" id="finDot">.</span></div>
         <div class="fin-rule" id="finRule"></div>
-        <div class="fin-role mono" id="finRole"><b>AI-Driven</b> UI/UX Designer · Developer · RPA</div>
+        <div class="fin-role mono" id="finRole"><b>IT &amp; AI</b> Automation</div>
         <div class="fin-type"><span id="finText"></span><span class="caret"></span></div>
       </div>
     </div>
@@ -484,10 +489,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 
     <div class="hud">
       <div class="tl">Prasetyo Utomo</div>
-      <div class="tr">AI-Driven UI/UX — Developer &amp; RPA</div>
+      <div class="tr">IT &amp; AI Automation</div>
       <div class="bl"><span id="tc">00:00:00</span><span id="scn">01 / 10 · Hello</span></div>
       <div class="bc"><button type="button" id="btnPlay" aria-label="Jeda animasi">❚❚ Jeda</button><button type="button" id="btnReplay" aria-label="Putar ulang dari awal">↺ Ulang</button></div>
-      <div class="br"><a href="#proyek">Lihat proyek ↓</a></div>
+      <div class="br"><a href="CV-Prasetyo-Utomo.pdf" download>Unduh CV</a> <a href="#proyek">Lihat proyek ↓</a></div>
       <div class="prog" id="prog"></div>
     </div>
   </div>
@@ -502,10 +507,10 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <h2 class="h reveal">Paham proses lapangan,<br>lalu <em>mengotomasinya.</em></h2>
       <div class="about">
         <div class="reveal">
-          <p>Saya <strong>Prasetyo Utomo</strong>, AI-Driven UI/UX Designer, Developer, dan praktisi <strong>Robotic Process Automation (RPA)</strong>.</p>
+          <p>Saya <strong>Prasetyo Utomo</strong>, praktisi <strong>IT dan AI Automation</strong>. Saya menangani komputer, jaringan, dan CCTV, sekaligus membangun website, sistem internal, dan otomasi dengan AI Agent.</p>
           <p>Sejak 2018 saya bekerja di industri tinta, mulai dari Quality Control, Technical Support, sampai Research &amp; Development. Dari situ saya tahu langsung pekerjaan mana yang paling banyak makan waktu: input data berulang, label yang dibuat satu per satu, dan laporan yang disalin manual.</p>
           <p>Sejak September 2023 saya di bidang IT. Saya membangun website, sistem internal, dan otomasi dengan bantuan AI Agent, supaya tim bisa fokus ke pekerjaan yang benar-benar butuh manusia.</p>
-          <div class="chips"><span class="chip">UI/UX Design</span><span class="chip">Web Development</span><span class="chip">AI Agent</span><span class="chip">RPA</span><span class="chip">Excel Automation</span><span class="chip">CCTV &amp; Infrastruktur</span></div>
+          <div class="chips"><span class="chip">AI Agent</span><span class="chip">RPA</span><span class="chip">IT Support</span><span class="chip">CCTV &amp; Infrastruktur</span><span class="chip">Web Development</span><span class="chip">Excel Automation</span><span class="chip">UI/UX Design</span></div>
         </div>
         <ol class="tl-list reveal" aria-label="Perjalanan karier">
           <li class="now"><div class="tl-y">Sep 2023 — Sekarang</div><div class="tl-t">IT</div><div class="tl-d">Website, sistem internal, otomasi proses dengan AI Agent.</div></li>
@@ -522,12 +527,39 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
     <div class="wrap">
       <div class="eyebrow-s reveal">Proyek &amp; demo</div>
       <h2 class="h reveal">Coba langsung,<br><em>bukan sekadar screenshot.</em></h2>
-      <p class="lead reveal">Proyek 01 sampai 03 adalah aplikasi jadi. Proyek 04 sampai 07 adalah simulasi alur kerja yang bisa dicoba di halaman ini. Semua data di demo adalah data contoh.</p>
+      <p class="lead reveal">Ada aplikasi jadi, ada juga simulasi alur kerja yang bisa dicoba langsung di halaman ini. Semua data di demo adalah data contoh.</p>
+
+      <!-- Dua proyek AI: masih disembunyikan. Taruh video di folder video/, lalu hapus kata hidden di <article>. -->
+      <article class="proj" id="ai-telegram" hidden>
+        <div class="proj-info reveal">
+          <div class="pnum">AI Agent + Telegram</div>
+          <h3>AI Agent lewat Telegram</h3>
+          <p>Cukup kirim perintah lewat chat Telegram, lalu AI Agent menjalankan tugasnya. Model AI berjalan lokal dengan Ollama.</p>
+          <div class="chips"><span class="chip">Ollama</span><span class="chip">Bot Telegram</span><span class="chip">Python</span></div>
+        </div>
+        <div class="win reveal">
+          <div class="win-bar"><i></i><i></i><i></i><b>ai-agent · telegram</b><span class="demo-tag">● Video demo</span></div>
+          <video class="vid" src="video/ai-telegram.mp4" controls playsinline preload="metadata" aria-label="Video demo AI Agent lewat Telegram"></video>
+        </div>
+      </article>
+
+      <article class="proj" id="ai-cctv" hidden>
+        <div class="proj-info reveal">
+          <div class="pnum">CCTV + AI</div>
+          <h3>CCTV dengan Deteksi AI</h3>
+          <p>AI membaca gambar dari kamera CCTV, mendeteksi kejadian, lalu mengirim laporan secara otomatis.</p>
+          <div class="chips"><span class="chip">CCTV</span><span class="chip">Deteksi AI</span><span class="chip">Laporan otomatis</span></div>
+        </div>
+        <div class="win reveal">
+          <div class="win-bar"><i></i><i></i><i></i><b>cctv-ai · deteksi</b><span class="demo-tag">● Video demo</span></div>
+          <video class="vid" src="video/cctv-ai.mp4" controls playsinline preload="metadata" aria-label="Video demo CCTV dengan deteksi AI"></video>
+        </div>
+      </article>
 
       <!-- P1 Kasir Warung -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">01 · Web App + Android</div>
+          <div class="pnum">Web App + Android</div>
           <h3>Kasir Warung: POS Offline</h3>
           <p>Aplikasi kasir untuk warung dan toko kecil yang tetap jalan tanpa internet. Kamera HP menjadi scanner barcode, dan nota bisa dicetak ke printer Bluetooth.</p>
           <ul class="flow">
@@ -543,7 +575,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <!-- P2 Sulam -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">02 · Android + Cloudflare</div>
+          <div class="pnum">Android + Cloudflare</div>
           <h3>Sulam: Pasar Tetangga</h3>
           <p>Aplikasi jual beli, jasa, dan antar untuk warga satu perumahan. Satu akun bisa menjadi pembeli, penjual, penyedia jasa, atau kurir.</p>
           <ul class="flow">
@@ -558,7 +590,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <!-- P3 Cek Saldo -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">03 · Android</div>
+          <div class="pnum">Android</div>
           <h3>Cek Saldo: Kartu E&#8209;Money lewat NFC</h3>
           <p>Tempel kartu e-money ke HP untuk melihat saldo dan riwayat transaksi, lalu simpan struknya sebagai PDF. Aplikasi ini tidak memakai internet dan tidak meminta PIN.</p>
           <div class="chips"><span class="chip">Kotlin</span><span class="chip">Jetpack Compose</span><span class="chip">NFC</span></div>
@@ -569,7 +601,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <!-- P4 QC -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">04 · RPA + AI Agent <span class="status">Sedang berjalan</span></div>
+          <div class="pnum">RPA + AI Agent <span class="status">Sedang berjalan</span></div>
           <h3>Otomasi Label &amp; COA Quality Control</h3>
           <p>Di lab QC pabrik tinta, hasil uji tiap batch diketik ke Excel, dibandingkan dengan standar, lalu label kaleng, label sampel, dan Certificate of Analysis dicetak manual.</p>
           <ul class="flow">
@@ -623,7 +655,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <!-- P5 Barcode -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">05 · Web App + AI Agent</div>
+          <div class="pnum">Web App + AI Agent</div>
           <h3>Generator Barcode untuk FIFO Gudang</h3>
           <p>Website untuk membuat barcode sekaligus dalam jumlah banyak, lengkap dengan tanggal masuk, supaya barang yang masuk lebih dulu juga keluar lebih dulu.</p>
           <ul class="flow">
@@ -653,7 +685,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <!-- P6 HRIS -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">06 · Web App + AI Agent</div>
+          <div class="pnum">Web App + AI Agent</div>
           <h3>HRIS: Absensi &amp; Cuti Karyawan</h3>
           <p>Sistem HR berbasis web untuk absensi harian, data karyawan, dan pengajuan cuti, dibangun dengan bantuan AI Agent.</p>
           <ul class="flow">
@@ -677,7 +709,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
       <!-- P7 Company website -->
       <article class="proj">
         <div class="proj-info reveal">
-          <div class="pnum">07 · Website + AI Agent</div>
+          <div class="pnum">Website + AI Agent</div>
           <h3>Website Company Profile</h3>
           <p>Website perusahaan yang responsif, cepat, dan langsung terhubung ke WhatsApp. Desain dan kode dikerjakan bersama AI Agent sehingga waktu pengerjaan lebih singkat.</p>
           <ul class="flow">
@@ -728,6 +760,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
         <p class="lead reveal">Ceritakan alur kerja Anda. Saya bantu cari bagian yang bisa dibuat lebih cepat dengan website, sistem, atau otomasi.</p>
         <div class="cta-row reveal">
           <a class="btn btn-wa" href="https://wa.me/6285719004019?text=Halo%20Prasetyo%2C%20saya%20lihat%20portofolio%20Anda%20dan%20ingin%20diskusi%20proyek." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg>Chat via WhatsApp</a>
+          <a class="btn btn-ghost" href="CV-Prasetyo-Utomo.pdf" download>Unduh CV</a>
           <a class="btn btn-ghost" href="#proyek">Lihat proyek</a>
         </div>
       </div>
@@ -740,7 +773,7 @@ footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
   </section>
 </main>
 
-<footer><div class="wrap"><span>© 2026 Prasetyo Utomo</span><span>AI-Driven UI/UX · Developer · RPA</span></div></footer>
+<footer><div class="wrap"><span>© 2026 Prasetyo Utomo</span><span>IT &amp; AI Automation</span></div></footer>
 
 <a class="wa-float" href="https://wa.me/6285719004019?text=Halo%20Prasetyo%2C%20saya%20lihat%20portofolio%20Anda." target="_blank" rel="noopener" aria-label="Chat WhatsApp dengan Prasetyo"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#fff" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.4.1-.2 0-.3 0-.5l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.5-.3Z"/></svg></a>
 
