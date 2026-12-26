@@ -6,6 +6,6 @@ Website portofolio satu halaman dengan intro animasi (GSAP), siluet yang digamba
 
 Live: https://prasetyo44.github.io/Portofolio-V2/
 
-Demo HRIS: https://prasetyo44.github.io/Portofolio-V2/hris/ (folder `hris/`, tanpa server dan database; semua data contoh, perubahan hilang saat halaman dimuat ulang)
+Demo HRIS: https://prasetyo44.github.io/Portofolio-V2/hris/ (folder `hris/`, absen foto GPS, jadwal shift, pengajuan, reimburse, rekrutmen, penggajian; tanpa server dan database; semua data contoh, perubahan hilang saat halaman dimuat ulang)
 
 Kontak: WhatsApp +62 857-1900-4019

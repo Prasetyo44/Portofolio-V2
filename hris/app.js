@@ -3,7 +3,8 @@
    localStorage, cookie, atau permintaan jaringan. Muat ulang = data awal. */
 
 let state, changes, loadedAt, role = 'hrd', view = 'hari', me = 'K015';
-let ui = { q: '', div: '', period: '2026-11', req: 'menunggu', pay: '2026-11' };
+let ui = { q: '', div: '', period: '2026-11', req: 'menunggu', gps: null, week: WEEKS[1][0] };
+let skip = 0;                          // menit yang dimajukan lewat tombol jam demo
 let undoState = null, toastTimer = 0;
 
 const $ = (s, r = document) => r.querySelector(s);
@@ -14,7 +15,7 @@ const hhmm = m => String(Math.floor(m / 60) % 24).padStart(2, '0') + ':' + Strin
 const jam = t => t ? t.replace(':', '.') : '';
 const tgl = (d, o = { day: 'numeric', month: 'short' }) => new Date(d + 'T00:00:00Z').toLocaleDateString('id-ID', { timeZone: 'UTC', ...o });
 const range = r => r.from === r.to ? tgl(r.from) : tgl(r.from) + ' sampai ' + tgl(r.to);
-const nowMin = () => CLOCK_START + Math.floor((Date.now() - loadedAt) / 60000);
+const nowMin = () => CLOCK_START + skip + Math.floor((Date.now() - loadedAt) / 60000);
 const emp = id => state.employees.find(e => e.id === id);
 const first = n => n.split(' ')[0];
 const initials = n => n.split(' ').filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();
@@ -31,7 +32,7 @@ const balance = id => 12 - emp(id).used - state.requests.filter(r => r.emp === i
 /* ---------- perubahan data ---------- */
 function reset(silent) {
   state = structuredClone(SEED);
-  changes = 0; undoState = null; loadedAt = Date.now();
+  changes = 0; undoState = null; loadedAt = Date.now(); skip = 0;
   if (!silent) { render(); toast('Data awal sudah kembali.'); }
 }
 function commit(msg, fn) {
@@ -87,43 +88,61 @@ const reqWhat = r => r.type === 'Lembur' ? `Lembur ${r.hours} jam, ${tgl(r.from)
 const head = (h, p, right = '') => `<header class="head"><div><h1>${h}</h1>${p ? `<p>${p}</p>` : ''}</div>${right ? `<div class="head-r">${right}</div>` : ''}</header>`;
 const empty = (t, p) => `<div class="empty"><b>${t}</b><p>${p}</p></div>`;
 
-const NAV = {
-  hrd: [['hari', 'Hari ini'], ['karyawan', 'Karyawan'], ['kehadiran', 'Kehadiran'], ['pengajuan', 'Pengajuan'], ['gaji', 'Penggajian']],
-  emp: [['beranda', 'Beranda'], ['ajukan', 'Pengajuan saya'], ['slip', 'Slip gaji']]
+const ICON = {
+  home: 'M3 11l9-7 9 7v9H3zM10 20v-6h4v6', table: 'M3 5h18v14H3zM3 10h18M9 5v14', pin: 'M12 21s7-6.4 7-11.5A7 7 0 0 0 5 9.500C5 14.600 12 21 12 21zM12 12a2.500 2.500 0 1 0 0-5 2.500 2.500 0 0 0 0 5z', cal: 'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5',
+  inbox: 'M4 13l3-8h10l3 8v6H4zM4 13h5l1 2h4l1-2h5', bill: 'M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6', people: 'M9 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM2.500 20c0-4 2.500-6 6.500-6s6.500 2 6.500 6M16 4.500a3.500 3.500 0 0 1 0 6.200M18 14.500c2.300.8 3.500 2.700 3.500 5.500',
+  hire: 'M10 11a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7zM3 20c0-4 3-6 7-6 1.500 0 2.800.3 4 .8M18 14v6M15 17h6', news: 'M4 10v4h3l9 4V6l-9 4zM19 9.500v5M7 14l1.500 6', pay: 'M3 6h18v12H3zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 9v0M18 15v0', cam: 'M3 8h4l2-3h6l2 3h4v11H3zM12 17a3.500 3.500 0 1 0 0-7 3.500 3.500 0 0 0 0 7z',
+  bell: 'M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4', menu: 'M4 7h16M4 12h16M4 17h16', search: 'M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM16 16l4.500 4.500'
 };
-const VIEWS = { hari: vToday, karyawan: vEmployees, kehadiran: vMatrix, pengajuan: vRequests, gaji: vPayroll, beranda: vHome, ajukan: vMyRequests, slip: vMySlip };
+const icon = k => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICON[k]}"/></svg>`;
+/* kunci, label, ikon; string = judul kelompok */
+const NAV = {
+  hrd: [['hari', 'Beranda', 'home'], 'Absensi', ['kehadiran', 'Rekap absensi', 'table'], ['gps', 'Absen foto GPS', 'pin'], ['jadwal', 'Jadwal shift', 'cal'], 'Pengajuan', ['pengajuan', 'Cuti dan lembur', 'inbox'], ['klaim', 'Reimburse', 'bill'], 'Karyawan', ['karyawan', 'Data karyawan', 'people'], ['rekrut', 'Rekrutmen', 'hire'], ['kabar', 'Pengumuman', 'news'], 'Payroll', ['gaji', 'Penggajian', 'pay']],
+  emp: [['beranda', 'Beranda', 'home'], 'Kerja harian', ['absen', 'Absen foto GPS', 'cam'], ['jadwalku', 'Jadwal shift', 'cal'], ['ajukan', 'Cuti dan lembur', 'inbox'], 'Gaji dan biaya', ['slip', 'Slip gaji', 'pay'], ['klaimku', 'Reimburse', 'bill'], 'Kantor', ['kabarku', 'Pengumuman', 'news']]
+};
+const TABS = { hrd: ['hari', 'gps', 'pengajuan', 'gaji'], emp: ['beranda', 'absen', 'ajukan', 'slip'] };
+const SHORT = { gps: 'Absen GPS', pengajuan: 'Pengajuan', gaji: 'Gaji', absen: 'Absen', ajukan: 'Pengajuan', slip: 'Slip gaji' };
+const VIEWS = { hari: vToday, karyawan: vEmployees, kehadiran: vMatrix, gps: vGps, jadwal: vRoster, pengajuan: vRequests, klaim: vClaims, rekrut: vHiring, kabar: vNews, gaji: vPayroll, beranda: vHome, absen: vClock, jadwalku: vMyRoster, ajukan: vMyRequests, klaimku: vMyClaims, slip: vMySlip, kabarku: vMyNews };
+const todo = () => ({ pengajuan: state.requests.filter(r => r.status === 'menunggu').length, klaim: state.claims.filter(c => c.status === 'menunggu').length, gps: state.gps.filter(g => g.review === 'tinjau').length });
 
 function render() {
   if (role === 'emp' && !emp(me)) me = (state.employees[0] || {}).id;
-  const pending = state.requests.filter(r => r.status === 'menunggu').length;
-  $('#demoBar').innerHTML = `<p><b>Ini demo.</b> Silakan ubah apa saja. Tidak ada yang disimpan<span class="m0">, dan data awal kembali saat halaman dimuat ulang</span>.</p><button type="button" data-act="reset"${changes ? '' : ' disabled'}>Kembalikan data awal${changes ? ` (${changes} perubahan)` : ''}</button>`;
-  $('#role').innerHTML = `<span id="roleL">Coba sebagai</span><div class="seg" role="group" aria-labelledby="roleL"><button type="button" data-act="role" data-v="hrd" aria-pressed="${role === 'hrd'}">HRD</button><button type="button" data-act="role" data-v="emp" aria-pressed="${role === 'emp'}">Karyawan</button></div>`;
-  $('#nav').innerHTML = NAV[role].map(([k, l]) => `<button type="button" data-act="go" data-v="${k}"${view === k ? ' aria-current="page"' : ''}>${l}${k === 'pengajuan' && pending ? `<i>${pending}<span class="sr"> menunggu</span></i>` : ''}</button>`).join('');
+  const n = role === 'hrd' ? todo() : {}, total = Object.values(n).reduce((a, b) => a + b, 0), items = NAV[role].filter(Array.isArray);
+  const count = k => n[k] ? `<i>${n[k]}<span class="sr"> perlu diputuskan</span></i>` : '';
+  const link = ([k, l, ic]) => `<button type="button" data-act="go" data-v="${k}"${view === k ? ' aria-current="page"' : ''}>${icon(ic)}<span>${l}</span>${count(k)}</button>`;
+  $('#demoBar').innerHTML = `<p><b>Ini demo.</b> Silakan ubah apa saja. Tidak ada yang disimpan<span class="m0">, dan data awal kembali saat halaman dimuat ulang</span>.</p><button type="button" data-act="reset"${changes ? '' : ' disabled'}>Kembalikan data awal${changes ? ` (${changes})` : ''}</button>`;
+  $('#role').innerHTML = `<button type="button" data-act="role" data-v="hrd" aria-pressed="${role === 'hrd'}">HRD</button><button type="button" data-act="role" data-v="emp" aria-pressed="${role === 'emp'}">Karyawan</button>`;
+  $('#nav').innerHTML = NAV[role].map(x => Array.isArray(x) ? link(x) : `<h2>${x}</h2>`).join('');
+  $('#tabs').innerHTML = TABS[role].map(k => { const x = items.find(i => i[0] === k); return link([k, SHORT[k] || x[1], x[2]]); }).join('') + `<button type="button" data-act="menu" aria-expanded="false">${icon('menu')}<span>Menu</span></button>`;
+  $('#bell').hidden = role !== 'hrd'; $('#bell').innerHTML = icon('bell') + (total ? `<i>${total}</i>` : '') + `<span class="sr">${total} hal perlu diputuskan</span>`;
+  $('#find').hidden = role !== 'hrd';
+  document.body.classList.remove('menu');
   const lost = document.activeElement && $('#main').contains(document.activeElement);
-  const sx = $('.matrix-wrap') ? $('.matrix-wrap').scrollLeft : 0;
+  const wrap = '.matrix-wrap,.board', sx = $(wrap) ? $(wrap).scrollLeft : 0;
   $('#main').innerHTML = role === 'emp' && !emp(me) ? empty('Belum ada karyawan', 'Kembalikan data awal untuk mencoba tampilan karyawan.') : VIEWS[view]();
-  if ($('.matrix-wrap')) $('.matrix-wrap').scrollLeft = sx;
-  const cur = $('#nav [aria-current]'), nav = $('#nav');
-  if (cur) nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+  if ($(wrap)) $(wrap).scrollLeft = sx;
   if ($('#plot')) drawPlot();
   if (lost) $('#main').focus({ preventScroll: true });
   $('#tip').classList.remove('on');
 }
-function go(v) { view = v; render(); scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
+function go(v) { if (v !== view) ui.gps = null; view = v; render(); scrollTo(0, 0); $('#main').focus({ preventScroll: true }); }
 
 /* ---------- HRD: hari ini ---------- */
 function vToday() {
   const list = state.employees.map(e => ({ e, a: att(e.id)[TODAY] }));
   const inn = list.filter(x => x.a && x.a.s === 'H'), late = inn.filter(x => isLate(x.e, x.a));
   const none = list.filter(x => !x.a), away = list.filter(x => x.a && x.a.s !== 'H');
-  const pend = state.requests.filter(r => r.status === 'menunggu');
-  return head(tgl(TODAY, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
-    `${inn.length} dari ${list.length} orang sudah masuk, ${late.length} terlambat, ${away.length} tidak masuk dengan keterangan.`,
-    `<div class="clock"><span>Jam demo</span><b id="clock">${jam(hhmm(nowMin()))}</b></div>`) +
-  `<section class="panel arrivals"><div class="panel-h"><h2>Jam masuk pagi ini</h2><div class="legend"><span><i class="k-ok"></i>Tepat waktu</span><span><i class="k-late"></i>Terlambat</span></div></div><div id="plot"></div></section>
-  <div class="two"><section class="panel"><div class="panel-h"><h2>Perlu keputusan</h2><button type="button" class="link" data-act="go" data-v="pengajuan">Semua pengajuan</button></div>${pend.length ? `<ul class="rows">${pend.map(reqRow).join('')}</ul>` : empty('Semua sudah diputuskan', 'Coba tampilan Karyawan untuk membuat pengajuan baru.')}</section>
-  <section class="panel"><div class="panel-h"><h2>Belum absen</h2></div>${none.length ? `<ul class="rows">${none.map(({ e }) => `<li><div><b>${esc(e.name)}</b><span>${esc(e.div)}, masuk pukul ${jam(SHIFTS[e.shift].start)}</span></div><button type="button" class="btn s" data-act="clockin" data-id="${e.id}" aria-label="Catat ${esc(e.name)} hadir">Catat hadir</button></li>`).join('')}</ul>` : empty('Semua sudah tercatat', 'Tidak ada yang perlu disusul pagi ini.')}</section></div>`;
+  const work = state.gps.filter(g => g.review === 'tinjau').map(g => `<li><img class="face" src="${photoOf(g)}" alt=""><div><b>${esc(emp(g.emp).name)}</b><span>Absen ${jarak(meters(state.office, g))} dari kantor</span></div><div class="acts"><button type="button" class="btn s" data-act="gps-view" data-id="${g.id}" aria-label="Periksa absen ${esc(emp(g.emp).name)}">Periksa</button></div></li>`)
+    .concat(state.requests.filter(r => r.status === 'menunggu').map(reqRow))
+    .concat(state.claims.filter(c => c.status === 'menunggu').map(c => `<li><div><b>${esc(emp(c.emp).name)}</b><span>Reimburse ${rp(c.amount)}</span><q>${esc(c.note)}</q></div><div class="acts">${claimActs(c)}</div></li>`));
+  return head('Selamat ' + waktu() + ', Ratna', tgl(TODAY, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }), clockBox()) +
+  `<section class="night"><div class="night-h"><p><b>${inn.length}</b> dari ${list.length} orang sudah masuk. ${late.length} terlambat, ${away.length} tidak masuk dengan keterangan.</p><div class="legend"><span><i class="k-ok"></i>Tepat waktu</span><span><i class="k-late"></i>Terlambat</span></div></div><div id="plot"></div></section>
+  <div class="two"><section class="panel"><div class="panel-h"><h2>Perlu keputusan Anda</h2></div>${work.length ? `<ul class="rows">${work.join('')}</ul>` : empty('Semua sudah diputuskan', 'Coba tampilan Karyawan untuk membuat pengajuan baru.')}</section>
+  <div class="stack"><section class="panel"><div class="panel-h"><h2>Belum absen</h2></div>${none.length ? `<ul class="rows">${none.map(({ e }) => `<li><div><b>${esc(e.name)}</b><span>${esc(e.div)}, masuk pukul ${jam(SHIFTS[e.shift].start)}</span></div><button type="button" class="btn s" data-act="clockin" data-id="${e.id}" aria-label="Catat ${esc(e.name)} hadir">Catat hadir</button></li>`).join('')}</ul>` : empty('Semua sudah tercatat', 'Tidak ada yang perlu disusul.')}</section>
+  <section class="gold"><h2>Gaji November</h2><p>${state.closed['2026-11'] ? 'Sudah ditutup. Slip bisa dilihat karyawan.' : 'Masih draf, dibayar 25 November.'}</p><button type="button" class="btn dark" data-act="go" data-v="gaji">Buka penggajian</button></section></div></div>`;
 }
+const waktu = () => { const h = nowMin() / 60; return h < 11 ? 'pagi' : h < 15 ? 'siang' : h < 18 ? 'sore' : 'malam'; };
+const clockBox = () => `<div class="clock"><span>Jam demo</span><b id="clock">${jam(hhmm(nowMin()))}</b></div>`;
 function reqRow(r) {
   const e = emp(r.emp);
   return `<li><div><b>${esc(e.name)}</b><span>${esc(reqWhat(r))}</span><q>${esc(r.reason)}</q></div><div class="acts">${r.status === 'menunggu' ? `<button type="button" class="btn s p" data-act="ok" data-id="${r.id}" aria-label="Setujui ${esc(r.type)} ${esc(e.name)}">Setujui</button><button type="button" class="btn s" data-act="no" data-id="${r.id}" aria-label="Tolak ${esc(r.type)} ${esc(e.name)}">Tolak</button>` : `${reqTag(r.status)}<button type="button" class="link" data-act="reopen" data-id="${r.id}">Ubah keputusan</button>`}</div></li>`;
@@ -131,7 +150,7 @@ function reqRow(r) {
 function drawPlot() {
   const box = $('#plot'), W = box.clientWidth, small = W < 560, L = small ? 0 : 92, R = 14, D = small ? 22 : 30;
   const ins = state.employees.map(e => ({ e, a: att(e.id)[TODAY] })).filter(x => x.a && x.a.s === 'H' && x.a.in);
-  const times = ins.map(x => mins(x.a.in)), t0 = Math.floor(Math.min(390, ...times) / 30) * 30, t1 = Math.ceil(Math.max(510, ...times, nowMin() + 10) / 30) * 30;
+  const times = ins.map(x => mins(x.a.in)), t0 = Math.floor(Math.min(390, ...times) / 30) * 30, t1 = Math.ceil(Math.max(510, ...times) / 30) * 30;
   const x = t => L + D / 2 + (t - t0) / (t1 - t0) * (W - L - R - D);
   const px = n => n + 'px';
   box.innerHTML = '';
@@ -145,7 +164,7 @@ function drawPlot() {
     add('lane-n', { left: 0, top: px(small ? y : top) }, `<b>${s.label}</b>${small ? ' ' : '<br>'}<span>masuk ${jam(s.start)}</span>`);
     add('lane', { left: px(L), right: 0, top: px(top), height: px(h) });
     const sx = x(mins(s.start));
-    add('start', { left: px(sx), top: px(top), height: px(h) });
+    if (mins(s.start) <= t1) add('start', { left: px(sx), top: px(top), height: px(h) });
     pts.forEach(p => {
       const l = isLate(p.e, p.a), b = add('dot' + (l ? ' late' : ''), { left: px(x(mins(p.a.in)) - D / 2), top: px(top + h - 5 - (p.r + 1) * (D + 3) + 3), width: px(D), height: px(D) }, small ? '' : esc(initials(p.e.name)), 'button');
       b.type = 'button'; b.dataset.act = 'cell'; b.dataset.id = p.e.id; b.dataset.d = TODAY;
@@ -155,14 +174,15 @@ function drawPlot() {
     y = top + h + 6;
   });
   for (let t = t0; t <= t1; t += step) add('tick', { left: px(x(t)), top: px(y) }, jam(hhmm(t)));
-  const now = add('now', { left: px(x(Math.min(nowMin(), t1))), top: px(18), height: px(y - 18) }, '<span>Sekarang</span>');
+  if (nowMin() > t1) { box.style.height = px(y + 24); return; }
+  const now = add('now', { left: px(x(nowMin())), top: px(18), height: px(y - 18) }, '<span>Sekarang</span>');
   now.setAttribute('aria-hidden', 'true');
   box.style.height = px(y + 24);
 }
 
 /* ---------- HRD: karyawan ---------- */
 function vEmployees() {
-  return head('Karyawan', `${state.employees.length} orang aktif`, '<button type="button" class="btn p" data-act="add">Tambah karyawan</button>') +
+  return head('Data karyawan', `${state.employees.length} orang aktif`, '<button type="button" class="btn p" data-act="add">Tambah karyawan</button>') +
   `<div class="filters"><label class="grow"><span class="sr">Cari karyawan</span><input type="search" id="q" placeholder="Cari nama, jabatan, atau nomor" value="${esc(ui.q)}"></label><label><span class="sr">Divisi</span><select id="div">${opts([['', 'Semua divisi'], ...DIVISIONS], ui.div)}</select></label></div><section class="panel flush" id="empList">${empTable()}</section>`;
 }
 function empTable() {
@@ -176,7 +196,7 @@ function empTable() {
 function vMatrix() {
   const p = PERIODS.find(x => x.id === ui.period), days = workdays(p.from, p.to < TODAY ? p.to : TODAY);
   const locked = state.closed[p.id];
-  return head('Kehadiran', `${tgl(p.from, { day: 'numeric', month: 'long' })} sampai ${tgl(p.to, { day: 'numeric', month: 'long' })}. ${locked ? 'Periode ini terkunci karena gajinya sudah ditutup.' : 'Klik satu kotak untuk mengubah catatannya.'}`, `<label><span class="sr">Periode</span><select id="period">${opts(PERIODS.map(x => [x.id, 'Periode ' + x.label]), ui.period)}</select></label><button type="button" class="btn" data-act="csv-att">Unduh CSV</button>`) +
+  return head('Rekap absensi', `${tgl(p.from, { day: 'numeric', month: 'long' })} sampai ${tgl(p.to, { day: 'numeric', month: 'long' })}. ${locked ? 'Periode ini terkunci karena gajinya sudah ditutup.' : 'Klik satu kotak untuk mengubah catatannya.'}`, `<label><span class="sr">Periode</span><select id="period">${opts(PERIODS.map(x => [x.id, 'Periode ' + x.label]), ui.period)}</select></label><button type="button" class="btn" data-act="csv-att">Unduh CSV</button>`) +
   `<div class="legend pad">${Object.entries(ST).map(([k, v]) => `<span><i class="c-${k}">${k}</i>${v}</span>`).join('')}</div>
   <section class="panel flush matrix-wrap" tabindex="0" role="region" aria-label="Tabel kehadiran"><table class="matrix"><thead><tr><th>Karyawan</th>${days.map(d => `<th${d === TODAY ? ' class="today"' : ''}><span>${tgl(d, { weekday: 'short' })}</span>${tgl(d, { day: 'numeric' })}</th>`).join('')}<th>Hadir</th><th>Telat</th></tr></thead><tbody>${state.employees.map(e => {
     let h = 0, t = 0;
@@ -192,7 +212,7 @@ function vMatrix() {
 /* ---------- HRD: pengajuan ---------- */
 function vRequests() {
   const l = state.requests.filter(r => ui.req === 'semua' || r.status === ui.req);
-  return head('Pengajuan', 'Persetujuan langsung mengubah kehadiran, sisa cuti, dan gaji.', `<div class="seg" role="group" aria-label="Saring status">${[['menunggu', 'Menunggu'], ['disetujui', 'Disetujui'], ['ditolak', 'Ditolak'], ['semua', 'Semua']].map(([k, t]) => `<button type="button" data-act="req" data-v="${k}" aria-pressed="${ui.req === k}">${t}</button>`).join('')}</div>`) +
+  return head('Cuti dan lembur', 'Persetujuan langsung mengubah kehadiran, sisa cuti, dan gaji.', `<div class="seg" role="group" aria-label="Saring status">${[['menunggu', 'Menunggu'], ['disetujui', 'Disetujui'], ['ditolak', 'Ditolak'], ['semua', 'Semua']].map(([k, t]) => `<button type="button" data-act="req" data-v="${k}" aria-pressed="${ui.req === k}">${t}</button>`).join('')}</div>`) +
   `<section class="panel">${l.length ? `<ul class="rows">${l.map(reqRow).join('')}</ul>` : empty('Tidak ada pengajuan di sini', 'Pilih status lain, atau buat pengajuan dari tampilan Karyawan.')}</section>`;
 }
 
@@ -221,17 +241,28 @@ function slipHTML(r, draft) {
 
 /* ---------- tampilan karyawan ---------- */
 const picker = () => `<label class="who">Masuk sebagai <select id="me">${opts(state.employees.map(e => [e.id, e.name]), me)}</select></label>`;
+function punch() {
+  const e = emp(me), a = att(me)[TODAY], s = SHIFTS[e.shift], g = state.gps.filter(x => x.emp === me && x.d === TODAY), last = g[g.length - 1];
+  const early = nowMin() < mins(s.end), working = a && a.s === 'H';
+  return `<section class="night punch"><div class="punch-t"><div><span>Masuk</span><b>${a && a.in ? jam(a.in) : '--.--'}</b></div><div><span>Pulang</span><b>${a && a.out ? jam(a.out) : '--.--'}</b></div><div class="now-t"><span>Jam demo</span><b id="clock">${jam(hhmm(nowMin()))}</b></div></div>
+  <div class="punch-a">${!a ? `<button type="button" class="btn big" data-act="cam" data-v="masuk">${icon('cam')}Absen masuk dengan foto</button>` : !working ? `<p>Hari ini ${ST[a.s].toLowerCase()}, tidak perlu absen.</p>` : a.out ? '<p>Absen hari ini sudah lengkap.</p>' : `<button type="button" class="btn big" data-act="cam" data-v="pulang"${early ? ' disabled' : ''}>${icon('cam')}Absen pulang dengan foto</button>${early ? `<p>Dibuka pukul ${jam(s.end)}. <button type="button" class="link" data-act="skip">Majukan jam demo</button></p>` : ''}`}${last ? `<button type="button" class="proof" data-act="gps-view" data-id="${last.id}"><img src="${photoOf(last)}" alt=""><span>Bukti absen ${last.dir}<small>${koord(last)}</small></span>${gpsTag(last)}</button>` : ''}</div></section>`;
+}
+function riwayat(n) {
+  const hist = [TODAY, ...workdays('2026-10-16', '2026-11-17').reverse()].filter(d => att(me)[d]).slice(0, n);
+  return hist.length ? `<ul class="rows tight">${hist.map(d => { const x = att(me)[d]; return `<li><div><b>${tgl(d, { weekday: 'long', day: 'numeric', month: 'short' })}</b><span>${x.in ? jam(x.in) + (x.out ? ' sampai ' + jam(x.out) : '') + (x.src === 'gps' ? ', foto GPS' : '') : 'Tidak masuk'}</span></div>${tag(code(emp(me), x))}</li>`; }).join('')}</ul>` : empty('Belum ada riwayat', 'Catatan muncul setelah absen pertama.');
+}
 function vHome() {
-  const e = emp(me), a = att(me)[TODAY], s = SHIFTS[e.shift], c = code(e, a);
-  const hist = workdays('2026-11-02', '2026-11-17').reverse().filter(d => att(me)[d]).slice(0, 7);
-  return head('Selamat pagi, ' + esc(first(e.name)), `${esc(e.title)}, shift ${s.label.toLowerCase()} pukul ${jam(s.start)} sampai ${jam(s.end)}`, picker()) +
-  `<section class="punch"><div><span>${tgl(TODAY, { weekday: 'long', day: 'numeric', month: 'long' })}</span><b id="clock">${jam(hhmm(nowMin()))}</b></div>${!a ? `<button type="button" class="btn big" data-act="clockin" data-id="${me}">Absen masuk</button>` : `<div class="punched">${tag(c)}<p>${a.s === 'H' ? `Masuk pukul ${jam(a.in)}. Absen pulang dibuka pukul ${jam(s.end)}.` : 'Hari ini tidak perlu absen.'}</p></div>`}</section>
-  <div class="two"><section class="panel"><div class="panel-h"><h2>Sisa cuti</h2></div><p class="bigline"><b>${balance(me)} hari</b> dari 12 hari tahun ini</p><button type="button" class="btn" data-act="go" data-v="ajukan">Ajukan cuti, izin, atau lembur</button></section>
-  <section class="panel"><div class="panel-h"><h2>Kehadiran terakhir</h2></div>${hist.length ? `<ul class="rows tight">${hist.map(d => { const x = att(me)[d]; return `<li><div><b>${tgl(d, { weekday: 'long', day: 'numeric', month: 'short' })}</b><span>${x.in ? jam(x.in) + (x.out ? ' sampai ' + jam(x.out) : '') : 'Tidak masuk'}</span></div>${tag(code(e, x))}</li>`; }).join('')}</ul>` : empty('Belum ada riwayat', 'Catatan muncul setelah hari kerja pertama.')}</section></div>`;
+  const e = emp(me), s = SHIFTS[e.shift], l = myNews().slice(0, 2);
+  return head('Selamat ' + waktu() + ', ' + esc(first(e.name)), `${esc(e.title)}, masuk pukul ${jam(s.start)} sampai ${jam(s.end)}`, picker()) + punch() +
+  `<div class="two"><section class="panel"><div class="panel-h"><h2>Pengumuman</h2></div>${l.length ? newsRows(l) : empty('Belum ada pengumuman', 'Kabar dari HRD muncul di sini.')}</section>
+  <div class="stack"><section class="gold"><h2>Sisa cuti ${balance(me)} hari</h2><p>Dari jatah 12 hari tahun ini.</p><button type="button" class="btn dark" data-act="go" data-v="ajukan">Ajukan cuti atau lembur</button></section><section class="panel"><div class="panel-h"><h2>Kehadiran terakhir</h2><button type="button" class="link" data-act="go" data-v="absen">Lihat semua</button></div>${riwayat(4)}</section></div></div>`;
+}
+function vClock() {
+  return head('Absen foto GPS', emp(me).field ? 'Anda bertugas di lapangan, jadi bisa absen dari mana saja.' : `Absen di dalam radius ${state.office.r} m dari kantor langsung diterima.`, picker()) + punch() + `<section class="panel after"><div class="panel-h"><h2>Riwayat kehadiran</h2></div>${riwayat(10)}</section>`;
 }
 function vMyRequests() {
   const l = state.requests.filter(r => r.emp === me).reverse();
-  return head('Pengajuan saya', `Sisa cuti ${balance(me)} hari`, picker()) +
+  return head('Cuti dan lembur', `Sisa cuti ${balance(me)} hari`, picker()) +
   `<div class="two"><section class="panel"><div class="panel-h"><h2>Buat pengajuan</h2></div><form id="fReq" novalidate>
   <label>Jenis<select name="type" id="rType">${opts(['Cuti', 'Izin', 'Sakit', 'Lembur'])}</select></label>
   <div class="pair"><label><span id="fromL">Mulai</span><input type="date" name="from" value="2026-11-30" min="2026-10-16" max="2026-12-31" required></label><label id="toW">Sampai<input type="date" name="to" value="2026-11-30" min="2026-10-16" max="2026-12-31" required></label><label id="hrW" hidden>Lama (jam)<input type="number" name="hours" min="1" max="4" value="2"></label></div>
@@ -246,14 +277,15 @@ function vMySlip() {
 
 /* ---------- dialog ---------- */
 const dlg = $('#dlg');
+dlg.addEventListener('close', () => endCam());
 function openDlg(title, body, wide) {
   dlg.className = wide ? 'wide' : '';
   dlg.innerHTML = `<div class="dlg-h"><h2 id="dlgT">${esc(title)}</h2><button type="button" class="x" data-act="close" aria-label="Tutup">&times;</button></div>${body}`;
   if (!dlg.open) dlg.showModal();
 }
-function dlgEmployee(id) {
-  const e = id ? emp(id) : { name: '', div: 'Produksi', title: '', shift: 'pagi', base: 5300000, allow: 300000, ptkp: 'TK/0', join: TODAY };
-  openDlg(id ? 'Ubah karyawan' : 'Tambah karyawan', `<form id="fEmp" data-id="${id || ''}" novalidate>
+function dlgEmployee(id, pre) {
+  const e = id ? emp(id) : { name: '', div: 'Produksi', title: '', shift: 'pagi', base: 5300000, allow: 300000, ptkp: 'TK/0', join: TODAY, ...pre };
+  openDlg(id ? 'Ubah karyawan' : 'Tambah karyawan', `<form id="fEmp" data-id="${id || ''}" data-cand="${(pre && pre.cand) || ''}" novalidate>
   <label>Nama lengkap<input name="name" maxlength="60" required value="${esc(e.name)}"></label>
   <div class="pair"><label>Jabatan<input name="title" maxlength="50" required value="${esc(e.title)}"></label><label>Divisi<select name="div">${opts(DIVISIONS, e.div)}</select></label></div>
   <div class="pair"><label>Shift<select name="shift">${opts(Object.entries(SHIFTS).map(([k, s]) => [k, `${s.label}, ${jam(s.start)} sampai ${jam(s.end)}`]), e.shift)}</select></label><label>Mulai kerja<input type="date" name="join" required max="2026-12-31" value="${e.join}"></label></div>
@@ -265,10 +297,11 @@ function dlgCell(id, d) {
   const lock = closedPeriod(d);
   if (lock) return toast(`Gaji ${lock.label} sudah ditutup. Buka lagi periodenya untuk mengubah kehadiran.`);
   const e = emp(id), a = att(id)[d] || { s: 'H', in: SHIFTS[e.shift].start, out: d < TODAY ? SHIFTS[e.shift].end : '' };
+  const g = state.gps.find(x => x.emp === id && x.d === d);
   openDlg(e.name, `<p class="sub">${tgl(d, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}, shift mulai ${jam(SHIFTS[e.shift].start)}</p><form id="fCell" data-id="${id}" data-d="${d}" novalidate>
   <label>Status<select name="s" id="cS">${opts([['H', 'Hadir'], ['C', 'Cuti'], ['S', 'Sakit'], ['I', 'Izin'], ['A', 'Alpa (tanpa keterangan)']], a.s)}</select></label>
   <div class="pair" id="cT"${a.s === 'H' ? '' : ' hidden'}><label>Jam masuk<input type="time" name="in" value="${a.in}"></label><label>Jam pulang<input type="time" name="out" value="${a.out}"></label></div>
-  <p class="err" role="alert"></p><div class="dlg-f"><button class="btn p">Simpan catatan</button></div></form>`);
+  <p class="err" role="alert"></p><div class="dlg-f">${g ? `<button type="button" class="btn left" data-act="gps-view" data-id="${g.id}">Lihat foto dan lokasi</button>` : ''}<button class="btn p">Simpan catatan</button></div></form>`);
 }
 
 /* ---------- unduhan ---------- */
@@ -283,6 +316,10 @@ function csv(name, rows) {
 
 /* ---------- interaksi ---------- */
 const ACT = {
+  ...GPS_ACT, ...PAGE_ACT,
+  menu: () => { document.body.classList.toggle('menu'); $('#tabs [data-act=menu]').setAttribute('aria-expanded', document.body.classList.contains('menu')); },
+  skip: () => { skip += mins(SHIFTS[emp(me).shift].end) + 4 - nowMin(); render(); toast('Jam demo dimajukan ke jam pulang.'); },
+  bell: () => go('hari'),
   undo, reset: () => reset(), go: b => go(b.dataset.v),
   role: b => { role = b.dataset.v; go(NAV[role][0][0]); },
   req: b => { ui.req = b.dataset.v; render(); },
@@ -293,7 +330,7 @@ const ACT = {
     const id = b.dataset.id, n = emp(id).name; dlg.close();
     commit(`${n} dihapus.`, () => {
       state.employees = state.employees.filter(e => e.id !== id);
-      state.requests = state.requests.filter(r => r.emp !== id);
+      ['requests', 'gps', 'claims'].forEach(k => { state[k] = state[k].filter(r => r.emp !== id); });
       delete state.attendance[id];
     });
   },
@@ -312,6 +349,7 @@ const ACT = {
 document.addEventListener('click', ev => {
   const b = ev.target.closest('[data-act]');
   if (b) ACT[b.dataset.act](b);
+  else if (ev.target.id === 'shade') document.body.classList.remove('menu');
   else if (ev.target === dlg) dlg.close();
 });
 document.addEventListener('input', ev => {
@@ -328,25 +366,29 @@ document.addEventListener('change', ev => {
 document.addEventListener('submit', ev => {
   ev.preventDefault();
   const f = ev.target, v = Object.fromEntries(new FormData(f)), fail = m => { $('.err', f).textContent = m; };
+  if (f.id === 'find') { ui.q = v.q.trim(); ui.div = ''; return go('karyawan'); }
+  if (PAGE_SUBMIT[f.id]) return PAGE_SUBMIT[f.id](v, fail);
   if (f.id === 'fEmp') {
     v.name = v.name.trim(); v.title = v.title.trim();
     if (!v.name || !v.title) return fail('Isi nama dan jabatan.');
     if (!v.join || v.join > '2026-12-31') return fail('Isi tanggal mulai kerja, paling akhir 31 Desember 2026.');
     if (![v.base, v.allow].every(n => n !== '' && +n >= 0 && +n <= 1e9)) return fail('Gaji dan tunjangan harus berupa angka 0 sampai 1 miliar.');
     v.base = Math.round(v.base); v.allow = Math.round(v.allow);
-    const id = f.dataset.id; dlg.close();
+    v.field = v.div === 'Penjualan';
+    const id = f.dataset.id, cand = f.dataset.cand; dlg.close();
     if (id) return commit(`Data ${v.name} diperbarui.`, () => Object.assign(emp(id), v));
     ui.q = ''; ui.div = '';
     commit(`${v.name} ditambahkan.`, () => {
       const nid = 'K' + String(Math.max(0, ...state.employees.map(e => +e.id.slice(1))) + 1).padStart(3, '0');
       state.employees.unshift({ id: nid, used: 0, ...v }); state.attendance[nid] = {};
+      if (cand) state.candidates = state.candidates.filter(c => c.id !== cand);
     });
   }
   if (f.id === 'fCell') {
     if (v.s === 'H' && !v.in) return fail('Isi jam masuk.');
     if (v.s === 'H' && v.out && v.out <= v.in) return fail('Jam pulang harus setelah jam masuk.');
     const { id, d } = f.dataset; dlg.close();
-    commit(`Kehadiran ${first(emp(id).name)} pada ${tgl(d)} disimpan.`, () => { state.attendance[id][d] = v.s === 'H' ? { s: 'H', in: v.in, out: v.out } : { s: v.s, in: '', out: '' }; });
+    commit(`Kehadiran ${first(emp(id).name)} pada ${tgl(d)} disimpan.`, () => { state.attendance[id][d] = v.s === 'H' ? { ...(state.attendance[id][d] || {}), s: 'H', in: v.in, out: v.out } : { s: v.s, in: '', out: '' }; });
   }
   if (f.id === 'fReq') {
     const ot = v.type === 'Lembur'; if (ot) v.to = v.from;
