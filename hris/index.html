@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Demo HRIS | Prasetyo Utomo</title>
+<meta name="description" content="Demo aplikasi HRIS: kehadiran, cuti, lembur, dan penggajian. Semua data adalah contoh, bebas diubah, dan tidak ada yang disimpan.">
+<meta property="og:title" content="Demo HRIS oleh Prasetyo Utomo">
+<meta property="og:description" content="Coba kehadiran, cuti, lembur, dan penggajian. Data contoh, bebas diubah, tidak ada yang disimpan.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23123B33'/%3E%3Ccircle cx='10' cy='16' r='4' fill='%23F4C542'/%3E%3Ccircle cx='22' cy='16' r='4' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip" href="#main">Lewati ke isi</a>
+<div class="demo-bar" id="demoBar"></div>
+<div class="shell">
+  <aside class="side">
+    <div class="brand"><svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#F4C542"/><circle cx="10" cy="16" r="4" fill="#123B33"/><circle cx="22" cy="16" r="4" fill="#fff"/></svg><div><b>HRIS</b><span>PT Contoh Sejahtera</span></div></div>
+    <div class="role" id="role"></div>
+    <nav id="nav" aria-label="Menu utama"></nav>
+    <div class="side-foot">Dibuat oleh Prasetyo Utomo<br><a href="https://prasetyo44.github.io/Portofolio-V2/">Lihat portofolio</a><br><a href="https://wa.me/6285719004019?text=Halo%20Prasetyo%2C%20saya%20sudah%20mencoba%20demo%20HRIS." target="_blank" rel="noopener">Hubungi lewat WhatsApp</a></div>
+  </aside>
+  <main id="main" tabindex="-1"></main>
+  <footer class="m-foot">Dibuat oleh Prasetyo Utomo<br><a href="https://prasetyo44.github.io/Portofolio-V2/">Lihat portofolio</a><br><a href="https://wa.me/6285719004019?text=Halo%20Prasetyo%2C%20saya%20sudah%20mencoba%20demo%20HRIS." target="_blank" rel="noopener">Hubungi lewat WhatsApp</a></footer>
+</div>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="tip" aria-hidden="true"></div>
+<noscript>Demo ini memerlukan JavaScript.</noscript>
+<script src="data.js"></script>
+<script src="payroll.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
