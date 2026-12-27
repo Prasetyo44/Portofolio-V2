@@ -1,0 +1,9 @@
+Gambar ruangan dan kaleng di folder ini dirender dengan Blender untuk demo ini.
+
+Model 3D dari Khronos glTF Sample Assets, diubah posisi, ukuran, dan pencahayaannya:
+- "Sheen Wood Leather Sofa": aset asli Fran Calvente (CC0 1.0), penyempurnaan Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, CC BY 4.0
+- "Diffuse Transmission Plant": aset asli Rico Cilliers (CC0 1.0), material Eric Chadwick, (c) 2024 Darmstadt Graphics Group GmbH, CC BY 4.0
+Lisensi: https://creativecommons.org/licenses/by/4.0/
+Sumber: https://github.com/KhronosGroup/glTF-Sample-Assets
+
+Bangunan, lantai tegel, jendela, kaleng, dan rak dibuat sendiri.
