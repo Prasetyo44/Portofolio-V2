@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>Demo website perusahaan | Prasetyo Utomo</title>
+<meta name="description" content="Demo website perusahaan cat: ganti warna dinding langsung, cari produk dari gambar rumah, hitung kebutuhan cat, dan ubah isi website lewat panel. Perusahaan dan data hanya contoh.">
+<meta property="og:title" content="Demo website perusahaan oleh Prasetyo Utomo">
+<meta property="og:description" content="Ganti warna dinding, hitung kebutuhan cat, dan pasang nama usaha Anda sendiri. Tidak ada yang disimpan.">
+<meta name="theme-color" content="#93C7C0">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='5' y='2' width='22' height='28' rx='3' fill='%2323272B'/%3E%3Crect x='7' y='4' width='18' height='16' fill='%2393C7C0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;800&display=swap">
+<link rel="stylesheet" href="app.css?v=1">
+</head>
+<body>
+<a class="skip" href="#main" data-act="skip">Lewati ke isi</a>
+<div class="demo"><p><b>Ini demo.</b> <span class="m0">Perusahaan, produk, dan harga hanya contoh.</span></p><button type="button" data-act="panel">Pasang nama usaha Anda</button></div>
+<p class="notice" id="notice" hidden></p>
+<header class="top" id="top"></header>
+<main id="main" tabindex="-1"></main>
+<footer id="foot"></footer>
+<aside class="panel" id="panel" aria-labelledby="panelT" hidden></aside>
+<dialog id="dlg" aria-labelledby="dlgT"></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>Demo ini memerlukan JavaScript.</noscript>
+<script src="data.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="app.js?v=1"></script>
+</body>
+</html>
