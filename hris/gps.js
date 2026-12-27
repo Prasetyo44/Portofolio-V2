@@ -60,8 +60,8 @@ function vGps() {
   const l = state.gps.slice().sort((a, b) => (b.review === 'tinjau') - (a.review === 'tinjau') || (b.d + b.t).localeCompare(a.d + a.t));
   if (!l.some(g => g.id === ui.gps)) ui.gps = l.length ? l[0].id : null;
   const g = l.find(x => x.id === ui.gps);
-  return head('Absen foto dan GPS', `Kantor berada di ${koord(state.office)} dengan radius ${state.office.r} m.`, '<button type="button" class="btn" data-act="office">Atur titik kantor</button>') +
-  (g ? `<div class="gps"><ul class="gps-list">${l.map(x => `<li><button type="button" data-act="gps-pick" data-id="${x.id}" aria-pressed="${x.id === ui.gps}"><img src="${photoOf(x)}" alt=""><span><b>${esc(emp(x.emp).name)}</b><small>${x.dir === 'masuk' ? 'Masuk' : 'Pulang'} ${jam(x.t)}, ${jarak(meters(state.office, x))} dari kantor</small></span>${gpsTag(x)}</button></li>`).join('')}</ul><section class="panel gps-d" id="gpsDetail" tabindex="-1">${gpsDetail(g, true)}</section></div>` : empty('Belum ada absen foto', 'Pindah ke tampilan Karyawan, lalu coba absen dengan kamera.'));
+  return head('Absen foto dan GPS', `Kantor berada di ${koord(state.office)} dengan radius ${state.office.r} m.`, '<button type="button" class="btn" data-act="office">Atur titik kantor</button>', 'Absensi') +
+  (g ? `<div class="gps"><ul class="gps-list">${l.map(x => `<li><button type="button" data-act="gps-pick" data-id="${x.id}" aria-pressed="${x.id === ui.gps}"><img src="${photoOf(x)}" alt=""><span><b>${esc(emp(x.emp).name)}</b><small>${x.dir === 'masuk' ? 'Masuk' : 'Pulang'} ${jam(x.t)}, ${jarak(meters(state.office, x))} dari kantor</small></span>${gpsTag(x)}</button></li>`).join('')}</ul><section class="card gps-d" id="gpsDetail" tabindex="-1">${gpsDetail(g, true)}</section></div>` : empty('Belum ada absen foto', 'Pindah ke tampilan Karyawan, lalu coba absen dengan kamera.'));
 }
 function officeDlg() {
   const o = state.office;

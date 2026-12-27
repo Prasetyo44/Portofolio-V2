@@ -1,4 +1,5 @@
 'use strict';
+const GRIDS = {};                      // definisi tabel per halaman
 /* Jadwal shift, reimburse, rekrutmen, dan pengumuman. */
 
 /* ---------- jadwal shift ---------- */
@@ -9,16 +10,16 @@ const shiftOf = (id, d) => (state.roster[id] || {})[d] || (new Date(d + 'T00:00:
 const crew = () => state.employees.filter(e => e.shift === 'pagi');
 function vRoster() {
   const days = weekDays(ui.week), pub = state.published.includes(ui.week), l = crew();
-  return head('Jadwal shift', `${tgl(days[0], { day: 'numeric', month: 'long' })} sampai ${tgl(days[6], { day: 'numeric', month: 'long' })}. Klik kotak untuk mengganti shift.`, `<div class="seg" role="group" aria-label="Pilih minggu">${WEEKS.map(([k, t]) => `<button type="button" data-act="week" data-v="${k}" aria-pressed="${ui.week === k}">${t}</button>`).join('')}</div>`) +
+  return head('Jadwal shift', `${tgl(days[0], { day: 'numeric', month: 'long' })} sampai ${tgl(days[6], { day: 'numeric', month: 'long' })}. Klik kotak untuk mengganti shift.`, `<div class="seg" role="group" aria-label="Pilih minggu">${WEEKS.map(([k, t]) => `<button type="button" data-act="week" data-v="${k}" aria-pressed="${ui.week === k}">${t}</button>`).join('')}</div>`, 'Absensi') +
   `<div class="bar"><div class="legend">${Object.entries(ROSTER).map(([k, [n, h]]) => `<span><i class="sq s-${k}">${k}</i>${n}${h ? ' ' + h : ''}</span>`).join('')}</div><div class="acts"><button type="button" class="btn" data-act="rotate">Buat jadwal bergilir</button><button type="button" class="btn p" data-act="publish"${pub ? ' disabled' : ''}>${pub ? 'Sudah diterbitkan' : 'Terbitkan ke karyawan'}</button></div></div>
-  <section class="panel flush matrix-wrap" tabindex="0" role="region" aria-label="Tabel jadwal shift"><table class="matrix roster"><thead><tr><th>Karyawan</th>${days.map(d => `<th${d === TODAY ? ' class="today"' : ''}><span>${tgl(d, { weekday: 'long' })}</span>${tgl(d)}</th>`).join('')}</tr></thead><tbody>${l.map(e => `<tr><th scope="row">${esc(e.name)}<small>${esc(e.title)}</small></th>${days.map(d => { const s = shiftOf(e.id, d); return `<td><button type="button" class="c s-${s}" data-act="shift" data-id="${e.id}" data-d="${d}" aria-label="${esc(e.name)}, ${tgl(d)}: ${ROSTER[s][0]}">${ROSTER[s][0]}</button></td>`; }).join('')}</tr>`).join('')}</tbody>
+  <section class="card flush matrix-wrap" tabindex="0" role="region" aria-label="Tabel jadwal shift"><table class="matrix roster"><thead><tr><th>Karyawan</th>${days.map(d => `<th${d === TODAY ? ' class="today"' : ''}><span>${tgl(d, { weekday: 'long' })}</span>${tgl(d)}</th>`).join('')}</tr></thead><tbody>${l.map(e => `<tr><th scope="row">${esc(e.name)}<small>${esc(e.title)}</small></th>${days.map(d => { const s = shiftOf(e.id, d); return `<td><button type="button" class="c s-${s}" data-act="shift" data-id="${e.id}" data-d="${d}" aria-label="${esc(e.name)}, ${tgl(d)}: ${ROSTER[s][0]}">${ROSTER[s][0]}</button></td>`; }).join('')}</tr>`).join('')}</tbody>
   <tfoot><tr><th scope="row">Jumlah bertugas</th>${days.map(d => `<td>${['P', 'S', 'M'].map(k => `<span>${ROSTER[k][0]} ${l.filter(e => shiftOf(e.id, d) === k).length}</span>`).join('')}</td>`).join('')}</tr></tfoot></table></section>`;
 }
 function vMyRoster() {
   const e = emp(me);
   return head('Jadwal shift', e.shift === 'pagi' ? `${esc(e.title)}, bagian bergilir` : 'Jam kantor tetap', picker()) +
-  (e.shift !== 'pagi' ? `<section class="panel">${empty('Jam kerja Anda tetap', 'Senin sampai Jumat, 08.00 sampai 17.00. Pilih karyawan Produksi, Gudang, atau QC untuk melihat jadwal bergilir.')}</section>` :
-  `<div class="two even">${WEEKS.map(([k, t]) => `<section class="panel"><div class="panel-h"><h2>${t}</h2></div>${state.published.includes(k) ? `<ul class="rows tight">${weekDays(k).map(d => { const s = shiftOf(me, d); return `<li><div><b>${tgl(d, { weekday: 'long', day: 'numeric', month: 'short' })}</b><span>${ROSTER[s][1] || 'Tidak bertugas'}</span></div><span class="tag s-${s}">${ROSTER[s][0]}</span></li>`; }).join('')}</ul>` : empty('Belum diterbitkan', 'Jadwal muncul setelah HRD menerbitkannya.')}</section>`).join('')}</div>`);
+  (e.shift !== 'pagi' ? `<section class="card">${empty('Jam kerja Anda tetap', 'Senin sampai Jumat, 08.00 sampai 17.00. Pilih karyawan Produksi, Gudang, atau QC untuk melihat jadwal bergilir.')}</section>` :
+  `<div class="two even">${WEEKS.map(([k, t]) => `<section class="card"><div class="card-h"><h2>${t}</h2></div>${state.published.includes(k) ? `<ul class="rows tight">${weekDays(k).map(d => { const s = shiftOf(me, d); return `<li><div><b>${tgl(d, { weekday: 'long', day: 'numeric', month: 'short' })}</b><span>${ROSTER[s][1] || 'Tidak bertugas'}</span></div><span class="tag s-${s}">${ROSTER[s][0]}</span></li>`; }).join('')}</ul>` : empty('Belum diterbitkan', 'Jadwal muncul setelah HRD menerbitkannya.')}</section>`).join('')}</div>`);
 }
 
 /* ---------- reimburse ---------- */
@@ -30,24 +31,27 @@ function claimActs(c) {
   if (c.status === 'menunggu') return `<button type="button" class="btn s p" data-act="claim" data-v="disetujui" data-id="${c.id}" aria-label="Setujui reimburse ${n}">Setujui</button><button type="button" class="btn s" data-act="claim" data-v="ditolak" data-id="${c.id}" aria-label="Tolak reimburse ${n}">Tolak</button>`;
   return claimTag(c.status) + (c.status === 'disetujui' ? `<button type="button" class="btn s" data-act="claim" data-v="dibayar" data-id="${c.id}" aria-label="Tandai reimburse ${n} dibayar">Tandai dibayar</button>` : '');
 }
+GRIDS.klaim = () => ({
+  rows: state.claims, text: c => emp(c.emp).name + ' ' + c.cat + ' ' + c.note, filter: ['Semua status', Object.entries(CLAIM_ST).map(([k, v]) => [k, v[1]]), (c, v) => c.status === v],
+  cols: [['Karyawan', c => `<div class="cell-p">${av(emp(c.emp).name)}<div><b>${esc(emp(c.emp).name)}</b><small>${esc(c.cat)}</small></div></div>`, c => emp(c.emp).name], ['Keperluan', c => esc(c.note), c => c.note, 'm0'], ['Tanggal', c => tgl(c.date), c => c.date, 'm0'], ['Jumlah', c => rp(c.amount), c => c.amount, 'n']],
+  acts: claimActs
+});
 function vClaims() {
-  const sum = s => state.claims.filter(c => c.status === s).reduce((n, c) => n + c.amount, 0), ord = Object.keys(CLAIM_ST);
-  const l = state.claims.slice().sort((a, b) => ord.indexOf(a.status) - ord.indexOf(b.status));
-  return head('Reimburse', `${rp(sum('menunggu'))} menunggu persetujuan, ${rp(sum('disetujui'))} siap dibayar.`) +
-  `<section class="panel flush"><table class="tbl"><thead><tr><th>Karyawan</th><th class="m0">Keperluan</th><th class="m0">Tanggal</th><th class="n">Jumlah</th><th><span class="sr">Tindakan</span></th></tr></thead><tbody>${l.map(c => `<tr><td><b>${esc(emp(c.emp).name)}</b><small>${esc(c.cat)}</small></td><td class="m0 wrap">${esc(c.note)}</td><td class="m0">${tgl(c.date)}</td><td class="n">${rp(c.amount)}</td><td><div class="acts end">${claimActs(c)}</div></td></tr>`).join('')}</tbody></table></section>`;
+  const sum = s => state.claims.filter(c => c.status === s).reduce((n, c) => n + c.amount, 0);
+  return head('Reimburse', `${rp(sum('menunggu'))} menunggu persetujuan, ${rp(sum('disetujui'))} siap dibayar.`, '', 'Pengajuan') + grid('klaim');
 }
 function vMyClaims() {
   const l = state.claims.filter(c => c.emp === me).reverse();
   return head('Reimburse', 'Penggantian biaya yang Anda bayar dulu untuk keperluan kantor.', picker()) +
-  `<div class="two"><section class="panel"><div class="panel-h"><h2>Ajukan penggantian</h2></div><form id="fClaim" novalidate><div class="pair"><label>Jenis biaya<select name="cat">${opts(CLAIM_CAT)}</select></label><label>Tanggal<input type="date" name="date" value="${TODAY}" min="2026-10-01" max="${TODAY}"></label></div><label>Jumlah (Rp)<input type="number" name="amount" min="1000" max="50000000" step="1" placeholder="85000"></label><label>Keperluan<input name="note" maxlength="120" placeholder="Contoh: tol dan parkir ke pelanggan"></label><p class="err" role="alert"></p><button class="btn p">Ajukan penggantian</button></form></section>
-  <section class="panel"><div class="panel-h"><h2>Riwayat</h2></div>${l.length ? `<ul class="rows">${l.map(c => `<li><div><b>${rp(c.amount)}</b><span>${esc(c.cat)}, ${tgl(c.date)}</span><q>${esc(c.note)}</q></div>${claimTag(c.status)}</li>`).join('')}</ul>` : empty('Belum ada pengajuan', 'Isi formulir ini untuk mencobanya.')}</section></div>`;
+  `<div class="two"><section class="card"><div class="card-h"><h2>Ajukan penggantian</h2></div><form id="fClaim" novalidate><div class="pair"><label>Jenis biaya<select name="cat">${opts(CLAIM_CAT)}</select></label><label>Tanggal<input type="date" name="date" value="${TODAY}" min="2026-10-01" max="${TODAY}"></label></div><label>Jumlah (Rp)<input type="number" name="amount" min="1000" max="50000000" step="1" placeholder="85000"></label><label>Keperluan<input name="note" maxlength="120" placeholder="Contoh: tol dan parkir ke pelanggan"></label><p class="err" role="alert"></p><button class="btn p">Ajukan penggantian</button></form></section>
+  <section class="card"><div class="card-h"><h2>Riwayat</h2></div>${l.length ? `<ul class="rows">${l.map(c => `<li><div><b>${rp(c.amount)}</b><span>${esc(c.cat)}, ${tgl(c.date)}</span><q>${esc(c.note)}</q></div>${claimTag(c.status)}</li>`).join('')}</ul>` : empty('Belum ada pengajuan', 'Isi formulir ini untuk mencobanya.')}</section></div>`;
 }
 
 /* ---------- rekrutmen ---------- */
 const STAGES = ['Lamaran', 'Screening', 'Wawancara', 'Penawaran', 'Diterima'];
 function vHiring() {
   const act = state.candidates.filter(c => c.stage < 5);
-  return head('Rekrutmen', `${act.length} pelamar aktif. Seret kartu atau pakai tombolnya untuk memindahkan tahap.`, '<button type="button" class="btn p" data-act="cand-add">Tambah pelamar</button>') +
+  return head('Rekrutmen', `${act.length} pelamar aktif. Seret kartu atau pakai tombolnya untuk memindahkan tahap.`, '<button type="button" class="btn p" data-act="cand-add">Tambah pelamar</button>', 'Karyawan') +
   `<div class="board" tabindex="0" role="region" aria-label="Papan rekrutmen">${STAGES.map((s, i) => { const l = act.filter(c => c.stage === i); return `<section class="col" data-stage="${i}" aria-label="${s}"><h2>${s}<span>${l.length}</span></h2>${l.map(c => `<article class="cand" draggable="true" data-id="${c.id}"><b>${esc(c.name)}</b><span>${esc(c.title)}</span><small>${esc(c.note)}</small><div class="acts">${i < 4 ? `<button type="button" class="link" data-act="cand" data-v="${i + 1}" data-id="${c.id}" aria-label="Pindahkan ${esc(c.name)} ke ${STAGES[i + 1]}">Ke ${STAGES[i + 1].toLowerCase()}</button><button type="button" class="link mute" data-act="cand" data-v="5" data-id="${c.id}" aria-label="Tolak ${esc(c.name)}">Tolak</button>` : `<button type="button" class="link" data-act="cand-hire" data-id="${c.id}">Jadikan karyawan</button>`}</div></article>`).join('') || '<p class="none">Kosong</p>'}</section>`; }).join('')}</div>`;
 }
 function moveCand(id, to) {
@@ -63,11 +67,11 @@ const newsRows = (l, hr) => `<ul class="rows news">${l.map(n => `<li><div><b>${e
 const myNews = () => state.news.filter(n => n.to === 'Semua' || n.to === emp(me).div);
 function vNews() {
   return head('Pengumuman', 'Langsung muncul di beranda karyawan yang dituju.') +
-  `<div class="two"><section class="panel"><div class="panel-h"><h2>Sudah terbit</h2></div>${state.news.length ? newsRows(state.news, true) : empty('Belum ada pengumuman', 'Tulis yang pertama lewat formulir.')}</section><section class="panel"><div class="panel-h"><h2>Tulis pengumuman</h2></div><form id="fNews" novalidate><label>Judul<input name="title" maxlength="80"></label><label>Isi<textarea name="body" rows="4" maxlength="400"></textarea></label><label>Untuk<select name="to">${opts([['Semua', 'Semua karyawan'], ...DIVISIONS])}</select></label><p class="err" role="alert"></p><button class="btn p">Terbitkan pengumuman</button></form></section></div>`;
+  `<div class="two"><section class="card"><div class="card-h"><h2>Sudah terbit</h2></div>${state.news.length ? newsRows(state.news, true) : empty('Belum ada pengumuman', 'Tulis yang pertama lewat formulir.')}</section><section class="card"><div class="card-h"><h2>Tulis pengumuman</h2></div><form id="fNews" novalidate><label>Judul<input name="title" maxlength="80"></label><label>Isi<textarea name="body" rows="4" maxlength="400"></textarea></label><label>Untuk<select name="to">${opts([['Semua', 'Semua karyawan'], ...DIVISIONS])}</select></label><p class="err" role="alert"></p><button class="btn p">Terbitkan pengumuman</button></form></section></div>`;
 }
 function vMyNews() {
   const l = myNews();
-  return head('Pengumuman', '', picker()) + `<section class="panel">${l.length ? newsRows(l) : empty('Belum ada pengumuman', 'Kabar dari HRD muncul di sini.')}</section>`;
+  return head('Pengumuman', '', picker()) + `<section class="card">${l.length ? newsRows(l) : empty('Belum ada pengumuman', 'Kabar dari HRD muncul di sini.')}</section>`;
 }
 
 const PAGE_ACT = {

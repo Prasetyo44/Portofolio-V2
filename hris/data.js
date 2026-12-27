@@ -114,5 +114,16 @@ const SEED = deepFreeze((() => {
     { id: 'N2', title: 'Cuti bersama akhir tahun', body: 'Kantor libur 24 dan 25 Desember. Pengajuan cuti tambahan ditutup 11 Desember.', to: 'Semua', date: '2026-11-17' },
     { id: 'N1', title: 'Pemeriksaan APD', body: 'Sepatu dan helm diperiksa Jumat pagi sebelum mulai shift. Bawa yang rusak untuk ditukar.', to: 'Produksi', date: '2026-11-16' }
   ];
-  return { employees, attendance, requests, closed: {}, office, gps, claims, candidates, news, roster: {}, published: ['2026-11-16'] };
+  const temp = { K004: 1, K006: 1, K007: 1, K012: 1, K014: 1, K015: 1, K017: 1 };
+  employees.forEach(e => { e.type = temp[e.id] ? 'Kontrak' : 'Tetap'; });
+  const contracts = [
+    ['PK-2026-018', 'K017', '2026-12-03', '2027-12-02', 'dir'], ['PK-2026-017', 'K015', '2026-12-01', '', 'emp'], ['PK-2026-016', 'K004', '2026-05-09', '2027-05-08', 'aktif'],
+    ['PK-2026-012', 'K006', '2026-01-15', '2027-01-14', 'aktif'], ['PK-2026-009', 'K014', '2026-03-20', '2027-03-19', 'aktif'], ['PK-2025-031', 'K012', '2025-12-02', '2026-12-01', 'aktif'], ['PK-2025-027', 'K007', '2026-02-07', '2027-02-06', 'aktif'], ['PK-2018-003', 'K001', '2018-03-05', '', 'aktif']
+  ].map(c => ({ id: c[0], emp: c[1], from: c[2], to: c[3], status: c[4], sigDir: '', sigEmp: '' }));
+  const loans = [
+    { id: 'KSB-003', emp: 'K010', date: '2026-11-16', amount: 2000000, n: 4, paid: 0, reason: 'Servis motor untuk berangkat kerja', status: 'menunggu' },
+    { id: 'KSB-002', emp: 'K003', date: '2026-10-19', amount: 1500000, n: 3, paid: 1, reason: 'Daftar ulang sekolah anak', status: 'jalan' }
+  ];
+  const payHistory = [{ m: 'Jun', v: 118400000 }, { m: 'Jul', v: 119950000 }, { m: 'Agu', v: 121300000 }, { m: 'Sep', v: 120100000 }, { m: 'Okt', v: 124750000 }];
+  return { contracts, loans, payHistory, employees, attendance, requests, closed: {}, office, gps, claims, candidates, news, roster: {}, published: ['2026-11-16'] };
 })());

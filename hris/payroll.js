@@ -19,7 +19,7 @@ function overtimePay(wage, hours) {
   return wage / 173 * (Math.min(hours, 1) * 1.5 + Math.max(hours - 1, 0) * 2);
 }
 
-function computePay(emp, period, att, requests) {
+function computePay(emp, period, att, requests, loans = []) {
   const days = workdays(period.from, period.to);
   const active = days.filter(d => d >= emp.join).length;
   const wage = emp.base + emp.allow, part = active / days.length;
@@ -32,8 +32,9 @@ function computePay(emp, period, att, requests) {
   const jht = Math.round(wage * .02), jp = Math.round(Math.min(wage, CAP_JP) * .01), kes = Math.round(Math.min(wage, CAP_KES) * .01);
   const taxable = base + allow + otPay - cut + Math.round(wage * (JKK + JKM)) + Math.round(Math.min(wage, CAP_KES) * KES_CO);
   const rate = terRate(emp.ptkp, taxable), tax = Math.floor(taxable * rate / 100);
-  const gross = base + allow + otPay, deduct = cut + jht + jp + kes + tax;
-  return { id: emp.id, name: emp.name, div: emp.div, title: emp.title, ptkp: emp.ptkp, base, allow, otHours, otPay, alpa, cut, jht, jp, kes, taxable, rate, tax, gross, deduct, net: gross - deduct };
+  const kasbon = Math.round(loans.filter(l => l.emp === emp.id && l.status === 'jalan' && l.paid < l.n).reduce((n, l) => n + l.amount / l.n, 0));
+  const gross = base + allow + otPay, deduct = cut + jht + jp + kes + tax + kasbon;
+  return { id: emp.id, name: emp.name, div: emp.div, title: emp.title, ptkp: emp.ptkp, wage, kasbon, base, allow, otHours, otPay, alpa, cut, jht, jp, kes, taxable, rate, tax, gross, deduct, net: gross - deduct };
 }
 
 if (typeof module !== 'undefined') module.exports = { terRate, overtimePay, TER };
